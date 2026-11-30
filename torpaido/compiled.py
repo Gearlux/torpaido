@@ -9,7 +9,7 @@ into items — the same rules the compiler split them with, so the two faces can
 import copy
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from confluid import configurable
 from loggair import get_logger
@@ -22,7 +22,7 @@ from torpaido.program import Interface, Port, interface_arrays, resolve_dotted
 
 logger = get_logger(__name__)
 
-__all__ = ["CompiledPackage"]
+__all__ = ["CompiledPackage", "check_parity"]
 
 
 def _expand(path: str) -> Path:
@@ -133,3 +133,83 @@ class CompiledPackage:
         state["_interface"] = None
         state["_loaded_with"] = None
         return state
+
+
+def check_parity(
+    compiled: str,
+    records: Iterable[Record],
+    package: str = "",
+    tolerances: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """The compiled artifact against the package it was compiled from, on ``records`` — what is deployed against
+    what is analysed.
+
+    Each record goes through the package (matrainer's ``ModelPackage``, with the overrides the artifact was compiled
+    with) and through the artifact, and every entry the artifact delivers is compared by ``parity.compare``. The
+    compile checked its sample records the same way; this checks any records, at any time after.
+
+    Args:
+        compiled: The compiled folder.
+        records: The records to compare on.
+        package: The package folder; blank = the one the manifest names (``source.package``).
+        tolerances: Laid over the tolerances the compile was checked with (its ``parity.yaml``), per entry or as the
+            ``atol`` / ``rtol`` defaults.
+
+    Returns:
+        ``{status, package, compiled, entries, tolerances, records: [{record, differences}]}``: ``passed`` when no
+        record differs, ``failed`` otherwise; records counted from 1, as the compile's report counts them.
+
+    Raises:
+        ValueError: The package is gone (name it with ``package``), its package file was written again since the
+            compile (another package now), or no record was given.
+
+    Example::
+
+        check_parity("runs/a/package/compiled/torchscript", RangeSource(source=pictures, stop=50))["status"]
+    """
+    import yaml
+    from matrainer.model_package import PACKAGE_FILE, ModelPackage
+    from matrainer.tracking.provenance import file_digest
+
+    from torpaido.manifest import PARITY_FILE
+    from torpaido.parity import DEFAULT_TOLERANCES, compare
+
+    root = _expand(compiled)
+    info = read_compiled(compiled)
+    source = info.get("source") or {}
+    named = package or str(source.get("package") or "")
+    folder = _expand(named) if named else None
+    if folder is None or not (folder / PACKAGE_FILE).is_file():
+        raise ValueError(
+            f"check_parity: {root} was compiled from the package {named or '(none named)'}, which is not there — "
+            "name the package folder with package="
+        )
+    if file_digest(folder / PACKAGE_FILE) != source.get("package_sha256"):
+        raise ValueError(
+            f"check_parity: the package {folder} was written again since {root} was compiled from it — "
+            "compile it again, or name the package it was compiled from"
+        )
+    report_file = root / PARITY_FILE
+    checked = yaml.safe_load(report_file.read_text()) if report_file.is_file() else {}
+    merged: Dict[str, Any] = {**DEFAULT_TOLERANCES, **dict(checked.get("tolerances") or {}), **dict(tolerances or {})}
+    entries = list(info.get("produces") or {})
+    reference = ModelPackage(path=str(folder), overrides=dict(info.get("overrides") or {}))
+    artifact = CompiledPackage(path=str(root))
+    rows: List[Dict[str, Any]] = []
+    for ordinal, record in enumerate(records, 1):
+        expected = reference(copy.deepcopy(record))
+        if expected is None:
+            raise ValueError(f"check_parity: the package {folder} dropped record {ordinal}: nothing to compare")
+        differences = compare(expected, artifact(copy.deepcopy(record)), entries, merged)
+        rows.append({"record": ordinal, "differences": [difference.as_dict() for difference in differences]})
+    if not rows:
+        raise ValueError("check_parity: no record was given to compare on")
+    failed = any(row["differences"] for row in rows)
+    return {
+        "status": "failed" if failed else "passed",
+        "package": str(folder),
+        "compiled": str(root),
+        "entries": entries,
+        "tolerances": merged,
+        "records": rows,
+    }

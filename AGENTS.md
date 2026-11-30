@@ -163,6 +163,11 @@ On PyPI as pre-release `0.1.0aN`, released by tag from the public repo `Gearlux/
   into `torpaido: the onnx backend cannot translate <op>[ on a complex value] in step '<step>' (<op class>) — written
   by <lowering> (<file>:<line>)`. The export's own stack trace stops at `forward`, so never locate by it.
   (`tests/test_onnx.py::test_an_op_the_exporter_cannot_translate_is_refused_naming_the_step_and_the_lowering_s_line`)
+- **`check_parity` is the link from what is deployed to what is analysed** (`compiled.py`): each record through
+  `ModelPackage(path, overrides=<the manifest's>)` and `CompiledPackage`, compared by `parity.compare` over the
+  manifest's `produces`, with the compile's `parity.yaml` tolerances under the caller's. A package that is not there,
+  or whose package file's digest is not the manifest's `package_sha256`, is refused — never compared as if it were
+  the one compiled. (`tests/test_check_parity.py`)
 - **The compiled folder is STANDALONE** (user ruling 2026-10-13): `class_names.json` is copied in,
   the manifest names the package only as provenance (`source.package`, `source.package_sha256`), and
   `CompiledPackage(path=<compiled folder>)` runs it after the package is gone. Default location

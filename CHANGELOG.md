@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **`check_parity(compiled, records)`** (`torpaido.compiled`): a compiled folder against the package it was compiled
+  from, on any records, at any time after the compile — each record through both, every entry the folder delivers
+  compared with the tolerances the compile used. It answers `passed` or `failed` with each record's differences, and
+  refuses a package that is gone (name it with `package=`) or was written again since the compile.
+
 ## [0.1.0a1] — 2026-11-26
 
 First public pre-release. The surface it ships:

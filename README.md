@@ -270,6 +270,22 @@ CompilePackage: parity failed on record 1: predictions.boxes 2 of 7 expected and
 the first node that disagrees is 'picture/image' (image.data max |a - b| = 1.0 (atol 1e-05, rtol 0.0001)) — the report is …/compiled/torchscript.partial/parity.yaml
 ```
 
+### Checking a compiled folder against its package later
+
+The compile checks its few sample records. `check_parity` checks any records, at any time after: each one goes
+through the package (with the overrides the folder was compiled with) and through the compiled folder, compared as
+above, with the tolerances the compile used.
+
+```python
+from torpaido.compiled import check_parity
+
+report = check_parity("runs/a/package/compiled/torchscript", records)
+report["status"]                     # 'passed', or 'failed' with each record's differences under report["records"]
+```
+
+The package is the one the folder's manifest names; `package=` names it where it was moved. A package written again
+since the compile is refused: it is another package.
+
 ## Installation
 
 ```bash
