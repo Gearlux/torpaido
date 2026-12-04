@@ -225,11 +225,11 @@ Each is a numbered record of `docs/architecture.md`:
 
 ## Standing user rulings
 
-- torch is the lowering language, and a domain's lowerings live in the package that owns its ops (2026-10-13).
-- The compiled folder is standalone (2026-10-13).
-- The interface is the measured reads, and a read scalar the samples disagree on varies (2026-10-13).
+- torch is the lowering language, and a domain's lowerings live in the package that owns its ops.
+- The compiled folder is standalone.
+- The interface is the measured reads, and a read scalar the samples disagree on varies.
 - Each release raises every workspace floor, core and extras, to the newest release and runs the suite there; a
-  dependent's next release raises its `torpaido>=` the same way (2026-11-26).
+  dependent's next release raises its `torpaido>=` the same way.
 
 ## Working on it
 
