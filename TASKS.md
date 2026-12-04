@@ -3,10 +3,28 @@
 Open work for this project. Cross-cutting / multi-project initiatives live in the
 workspace root `TASKS.md`. Completed items are not archived here — git history is the record.
 
-- [ ] **`ConvertToImage`: the other colormaps and a 3-D array** @low @feature — the lowering renders the `gray` colormap of a 2-D map; a matplotlib colormap is a 256-entry lookup table (a buffer indexed by the quantized map) and a 3-D array the op's channel coercion. Both are refused by name today. @2026-10-13
-- [ ] **A draw is refused by name:** a `RandomApply`, and a `Transform` whose `get_params` draws per record, are refused with "step 'x' draws a parameter per record; a compiled graph is deterministic — remove the step" before lowering is attempted (today they are refused as "no lowering"). @medium @feature
-- [ ] **The measurement's cost on a real package:** ablation reruns a step once per input entry per sample (a model step: one model call per entry). Measure it on the signal-detection package; if it hurts, measure on the first record and verify the pruned graph against the full graph on the rest (architecture §2 names the allowed shortcut). @medium @performance
-- [ ] **Runtime branches:** a `requires:` gate or a per-record condition compiles through `torch.cond` (ONNX `If`); until then such a step is refused with its name. @low @feature
-- [ ] **`varies` per dimension** (`image.data: [varies, varies, 3]`) when a package needs a fixed channel count beside free spatial dimensions; today `varies` frees every dimension and the default frees the dimensions the samples disagree on. @low @feature
-- [ ] **Output dimensions on one sample:** `varies` on an input cannot show on an output when there is one sample (one shape); derive output dynamism from the exported program's symbolic shapes instead of measuring over samples. @low @feature
-- [ ] **More backends behind their extras:** AOTInductor (`.so` for libtorch C++, the modern replacement of TorchScript), ExecuTorch, TensorRT, CoreML, OpenVINO. @low @feature
+- [ ] **`ConvertToImage`: the other colormaps and a 3-D array** @low @feature — `lower_convert_to_image`
+  (`torpaido/lowering/recordstream.py`) renders the `gray` colormap of a 2-D map and refuses the rest by name. Done:
+  a matplotlib colormap lowers as a 256-entry lookup table (a buffer indexed by the quantized map), a 3-D array
+  through the op's channel coercion, each with a parity test in `tests/test_convert_to_image.py`.
+- [ ] **A draw is refused by name** @medium @feature — a `RandomApply`, and a `Transform` whose `get_params` draws
+  per record, reach the lowering lookup and are refused as "no lowering". Done: before lowering is attempted they
+  are refused with "step 'x' draws a parameter per record; a compiled graph is deterministic — remove the step",
+  pinned in `tests/test_lowering.py`.
+- [ ] **The measurement's cost on a real package** @medium @performance — `dataflow.measure` reruns a step once per
+  input entry per sample (a model step: one model call per entry), and the cost has not been measured on a package
+  with a real model. Done: the measurement is in architecture §2; if it hurts, ablation runs on the first record and
+  the pruned graph is verified against the full graph on the rest (the shortcut §2 allows).
+- [ ] **Runtime branches** @low @feature — a `requires:` gate or a per-record condition has no compiled form and no
+  refusal of its own in `torpaido/`. Done: such a step compiles through `torch.cond` (ONNX `If`), or, as a first
+  step, is refused naming the step.
+- [ ] **`varies` per dimension** @low @feature — `varies` frees every dimension of a data part
+  (`torpaido/program.py`), and an unnamed part frees the dimensions the samples disagree on. Done:
+  `image.data: [varies, varies, 3]` fixes a channel count beside free spatial dimensions (architecture §7 names the
+  spelling).
+- [ ] **Output dimensions on one sample** @low @feature — output dimensions are measured over the samples, so with
+  one sample `varies` on an input cannot show on an output. Done: output dynamism is derived from the exported
+  program's symbolic shapes.
+- [ ] **More backends behind their extras** @low @feature — `torpaido/backends/` holds `TorchScript`, `TorchExport`
+  and `Onnx`. Missing: AOTInductor (a `.so` for libtorch C++), ExecuTorch, TensorRT, CoreML, OpenVINO, each a
+  `@configurable(category="compiler_backend")` class behind its own extra.

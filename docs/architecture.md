@@ -346,7 +346,8 @@ TorchScript came first (user decision D4) because the deployment runtime that ex
   (a channel count a convolution needs) is written under the exporter's name for it (`[s95, s85, "3"]`), not
   as a size; the manifest stays the contract. The `[onnx]` extra's packages are checked by name before any
   import, so a missing one is a refusal naming `torpaido[onnx]`, never a `ModuleNotFoundError` from inside
-  torch.
+  torch. The exporter's own loggers (`onnxscript`, `onnx_ir`) are held to ERROR during the export: their INFO
+  and WARNING lines narrate its passes ("Skipping constant folding for op Split"), nothing an operator acts on.
 * **ONNX has no complex tensors, so the ONNX file is the lowered module behind a real-pair adapter**
   (2026-10-15): a complex port enters the adapter as a `float32 [..., 2]` tensor (I then Q) and is turned
   complex before the lowered graph, a complex output leaves as a pair, the model's metadata names those ports
@@ -480,6 +481,10 @@ weights).
   sample record.
 * A domain item needing a tolerant comparison (boxes matched by IoU) carries it in its rule's `compare`
   (record 5); the default is part-wise closeness. The compiler never learns an item type by name.
+* A tolerance on an integer array is an absolute step, not a closeness: the `ConvertToImage` lowering renders the
+  `gray` colormap of a 2-D map, quantized by truncation as the op does and resized by a bilinear filter with
+  antialiasing, which agrees with PIL's BILINEAR within 1 of 255 on up- and down-scaling — a package using it
+  compiles under `tolerances: {image: {atol: 1}}`.
 * The report says where AND by how much: the first disagreeing node's gap is in `parity.yaml` and in
   the error, so a lowering is fixed from the report, not re-measured.
 
