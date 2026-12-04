@@ -43,6 +43,7 @@ runnable: !class:torpaido.CompilePackage
   samples: !class:recordstream.sources.range.RangeSource   # the records parity is measured on
     source: !include ../data/captures.source.yaml
     stop: 8
+  sample_count: 8                              # how many of them (default 4)
 ```
 
 ```
@@ -175,7 +176,7 @@ A compile may change the package's graph the way the package op does — `overri
 flow.detect.op.masks_output: ""}` — and the manifest records what was compiled.
 
 Torpaido ships the lowerings of recordstream's own ops: `Scale`, `ToType`, `ToTensor`, `RenameField`,
-`DropField`, `PutField` and `RecordContract`.
+`DropField`, `PutField`, `RecordContract` and `ConvertToImage` (the `gray` colormap of a 2-D map only).
 
 A step that survives pruning and has no lowering is refused where it stands:
 
