@@ -94,7 +94,8 @@ class CompilePackage:
             They are part of what was compiled and are written in the manifest.
         outputs: The record entries the artifact must deliver; ``None`` = what the last writing step writes.
         envelope: ``{"<entry>.<part>": "varies" | value}`` — which input parts vary (a dynamic dimension, a
-            scalar input) and which are fixed to a value. What it does not name is fixed at the samples' value.
+            scalar input) and which are fixed to a value. What it does not name is fixed at the samples' value, except
+            a dimension or a scalar part the samples disagree on, which varies; a fact they disagree on is refused.
         samples: A source of records (anything iterable) the compiler measures on and verifies against.
         sample_count: How many records to take from ``samples``.
         output_dir: Where to write; blank = ``<package>/compiled/<name>``.

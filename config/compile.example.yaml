@@ -24,8 +24,8 @@ runnable: !class:torpaido.CompilePackage
   #   varies    a data part: every dimension dynamic; a scalar part: a 0-d input tensor
   #   <value>   fixed: baked in and written under compiled.yaml's `specialized:`; a record with another
   #             value is refused by CompiledPackage
-  #   (unnamed) fixed at the samples' value, which every sample must share — except a tensor dimension
-  #             the samples disagree on, which is dynamic
+  #   (unnamed) fixed at the samples' value — except a tensor dimension or a scalar part the samples
+  #             disagree on, which varies; a fact they disagree on is refused
   envelope:
     signal.samplerate: 100e6
     signal.data: varies
