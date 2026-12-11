@@ -52,7 +52,12 @@ def test_the_interface_lists_the_tensor_ports_and_specializes_the_rest(toy: Toy,
         "scores.data": ("float32", [2], "numpy.ndarray"),
         "label.value": ("int64", [], "recordstream.items.Label"),
     }
-    assert program.interface.specialized == {"gain.value": 2.0, "image.layout": "HWC"}
+    assert program.interface.specialized == {
+        "gain.value": 2.0,
+        "image.layout": "HWC",
+        "image.low": None,
+        "image.high": None,
+    }
     assert program.interface.constants == {"label.classes": None}
     assert program.interface.envelope == {"image.data": "varies"}
 
@@ -102,7 +107,7 @@ def test_a_read_scalar_the_samples_disagree_on_varies_without_being_named(toy: T
     program = build_program(graph, samples, envelope={"image.data": "varies"})
 
     assert [port.name for port in program.interface.inputs] == ["image.data", "gain.value"]
-    assert program.interface.specialized == {"image.layout": "HWC"}
+    assert program.interface.specialized == {"image.layout": "HWC", "image.low": None, "image.high": None}
     backend = TorchScript()
     backend.compile(program, tmp_path)
     record = sample_record(4, 6, fill=200, gain=5.0)
@@ -133,7 +138,10 @@ def test_an_envelope_naming_no_input_part_is_refused_listing_them(toy: Toy, samp
 
     with pytest.raises(
         ValueError,
-        match=r"the envelope names 'picture.data', which is not an input part \(gain.value, image.data, image.layout\)",
+        match=(
+            r"the envelope names 'picture.data', which is not an input part "
+            r"\(gain.value, image.data, image.high, image.layout, image.low\)"
+        ),
     ):
         build_program(graph, samples, envelope={"picture.data": "varies"})
 

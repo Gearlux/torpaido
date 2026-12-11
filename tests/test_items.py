@@ -33,7 +33,7 @@ def test_an_array_item_is_its_data_plus_its_declared_attributes_as_facts() -> No
     parts, facts = item_rule(Image).split(image)
 
     assert list(parts) == ["data"] and parts["data"].dtype == np.uint8
-    assert facts == {"layout": "CHW"}
+    assert facts == {"layout": "CHW", "low": None, "high": None}
     joined = item_rule(Image).join(parts, facts)
     assert isinstance(joined, Image) and joined.layout == "CHW"
 

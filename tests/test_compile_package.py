@@ -58,7 +58,7 @@ def test_compiling_writes_a_standalone_folder_with_the_manifest(package: Path, s
             "item": "recordstream.items.Label",
         },
     }
-    assert info["specialized"] == {"gain.value": 2.0, "image.layout": "HWC"}
+    assert info["specialized"] == {"gain.value": 2.0, "image.layout": "HWC", "image.low": None, "image.high": None}
     assert info["constants"] == {"label.classes": None}
     assert info["pruned"] == ["level", "stamp", "done"]
     assert info["parity"] == {"records": 2, "status": "passed", "report": PARITY_FILE}
