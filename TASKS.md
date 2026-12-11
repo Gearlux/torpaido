@@ -3,6 +3,13 @@
 Open work for this project. Cross-cutting / multi-project initiatives live in the
 workspace root `TASKS.md`. Completed items are not archived here — git history is the record.
 
+- [ ] **An item attribute stated on some records and unset on others** @low @bug — `NDArrayItemRule.split`
+  (`torpaido/lowering/items.py`) puts a declared attribute holding a number among the PARTS and one holding `None`
+  among the FACTS. recordstream's `Image.low` / `Image.high` are set on some pictures (a measured floor, by
+  `SetRange`) and unset on others, so samples of one entry can split into different parts; the probe pass reads the
+  first sample's split. It matters when a compiled graph's input pictures mix the two; pictures that all state the
+  range, or none, compile as before. Done: a declared attribute is a part or a fact by its declared type, not by the
+  value one sample holds, with a test over a stated and an unset sample.
 - [ ] **`ConvertToImage`: the other colormaps and a 3-D array** @low @feature — `lower_convert_to_image`
   (`torpaido/lowering/recordstream.py`) renders the `gray` colormap of a 2-D map and refuses the rest by name. Done:
   a matplotlib colormap lowers as a 256-entry lookup table (a buffer indexed by the quantized map), a 3-D array
