@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **The wheel on PyPI tells a coding agent how to use torpaido.** It carries the README and the docs pages as an agent
+  skill, at `torpaido/.agents/skills/torpaido/` in the installed package.
 - **`check_parity(compiled, records)`** (`torpaido.compiled`): a compiled folder against the package it was compiled
   from, on any records, at any time after the compile — each record through both, every entry the folder delivers
   compared with the tolerances the compile used. It answers `passed` or `failed` with each record's differences, and
