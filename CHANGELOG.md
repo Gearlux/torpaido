@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
   compared with the tolerances the compile used. It answers `passed` or `failed` with each record's differences, and
   refuses a package that is gone (name it with `package=`) or was written again since the compile.
 
+### Changed
+- The lowering of `ConvertToImage` reads the entry names the op found (recordstream's `keys`), where it read the op's
+  removed settings `field` and `output`.
+
 ## [0.1.0a1] — 2026-11-26
 
 First public pre-release. The surface it ships:

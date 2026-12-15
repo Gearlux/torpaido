@@ -101,7 +101,7 @@ def lower_convert_to_image(op: ConvertToImage, reads: Values, ctx: Context) -> V
             f"torpaido: step {ctx.node!r} (ConvertToImage) uses the colormap {op.colormap!r}, which is not lowered "
             "yet — only 'gray' is"
         )
-    entry = op.field or next(iter(reads))
+    entry = (op.keys or {}).get("array") or next(iter(reads))  # the one array the op found
     source = reads[entry]
     data = source.data
     if data.is_complex():
@@ -147,7 +147,8 @@ def lower_convert_to_image(op: ConvertToImage, reads: Values, ctx: Context) -> V
         )
         gray = resized[0, 0].round().clamp(0.0, 255.0).to(torch.uint8)
     rgb = gray.unsqueeze(-1).expand(gray.shape[0], gray.shape[1], 3).contiguous()
-    return {op.output: ItemValue(Image, {"data": rgb}, {"layout": "HWC"})}
+    (output,) = op.produces
+    return {output: ItemValue(Image, {"data": rgb}, {"layout": "HWC"})}
 
 
 def _target_size(op: ConvertToImage, height_px: Any, width_px: Any) -> Optional[Tuple[Any, Any]]:

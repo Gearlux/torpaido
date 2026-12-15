@@ -37,12 +37,12 @@ def _python(op: ConvertToImage, record: Record) -> Record:
 @pytest.mark.parametrize(
     "settings",
     [
-        {"field": "map", "width": 64, "height": 48, "vmin": -100.0, "vmax": -20.0},  # fixed scale, exact size
-        {"field": "map", "width": None, "height": None},  # min-max scale, the pixels as they are
-        {"field": "map", "width": 50, "height": None},  # the width set, the height kept
-        {"field": "map", "width": 0, "height": 80},  # the width follows the height
-        {"field": "map", "width": 0, "height": 0, "max_size": 20},  # the longest side bounded
-        {"field": "map", "width": 32, "height": 32, "flip_vertical": True},
+        {"keys": {"array": "map"}, "width": 64, "height": 48, "vmin": -100.0, "vmax": -20.0},  # fixed scale, exact size
+        {"keys": {"array": "map"}, "width": None, "height": None},  # min-max scale, the pixels as they are
+        {"keys": {"array": "map"}, "width": 50, "height": None},  # the width set, the height kept
+        {"keys": {"array": "map"}, "width": 0, "height": 80},  # the width follows the height
+        {"keys": {"array": "map"}, "width": 0, "height": 0, "max_size": 20},  # the longest side bounded
+        {"keys": {"array": "map"}, "width": 32, "height": 32, "flip_vertical": True},
     ],
 )
 def test_the_rendered_picture_matches_the_op_within_one_of_255(settings: Dict[str, Any]) -> None:
@@ -58,7 +58,7 @@ def test_the_rendered_picture_matches_the_op_within_one_of_255(settings: Dict[st
 
 
 def test_a_map_the_op_cannot_scale_renders_black_as_the_op_does() -> None:
-    op = ConvertToImage(colormap="gray", field="map", width=None, height=None)
+    op = ConvertToImage(colormap="gray", keys={"array": "map"}, width=None, height=None)
     records = [{"map": np.full((4, 5), 3.0, dtype=np.float32)}]
 
     produced = _lowered(op, records)["image"]
@@ -67,7 +67,7 @@ def test_a_map_the_op_cannot_scale_renders_black_as_the_op_does() -> None:
 
 
 def test_another_colormap_is_refused_by_name() -> None:
-    op = ConvertToImage(colormap="viridis", field="map", width=8, height=8)
+    op = ConvertToImage(colormap="viridis", keys={"array": "map"}, width=8, height=8)
     records = _records()
     steps, result = parse_flow({"picture": {"op": op}}, "picture")
     graph = measure(steps, result, records)
@@ -88,7 +88,7 @@ def test_an_artifact_keeps_a_raster_following_height_dynamic(tmp_path: Any, back
     raster."""
     from torpaido.program import interface_arrays
 
-    op = ConvertToImage(colormap="gray", field="map", width=50, height=None, vmin=-100.0, vmax=-20.0)
+    op = ConvertToImage(colormap="gray", keys={"array": "map"}, width=50, height=None, vmin=-100.0, vmax=-20.0)
     samples = _records(seed=1, shape=(30, 25)) + _records(seed=2, shape=(40, 25))
     steps, result = parse_flow({"picture": {"op": op}}, "picture")
     graph = measure(steps, result, samples)

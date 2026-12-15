@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import torch
 from recordstream import Image, Label, Record, Transform
-from recordstream.algorithm import Algorithm, Input, Output
+from recordstream.algorithm import Algorithm, returns
 from torch import nn
 
 from torpaido.lowering import Context, ItemValue, lowers
@@ -58,11 +58,17 @@ class Brighten(Transform):
 class Mean(Algorithm):
     """The mean pixel of ``image`` as the float entry ``level``."""
 
-    image: Image = Input(doc="The picture to average.")
-    level: float = Output(doc="Its mean pixel value.")
+    @returns("level")
+    def compute(self, image: Image) -> float:
+        """One record's ``level``.
 
-    def compute(self) -> Dict[str, Any]:
-        return {"level": float(np.asarray(self.image).mean())}
+        Args:
+            image: The picture to average.
+
+        Returns:
+            level: Its mean pixel value.
+        """
+        return float(np.asarray(image).mean())
 
 
 class Classify(Transform):
